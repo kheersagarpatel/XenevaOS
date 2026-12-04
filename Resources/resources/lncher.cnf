@@ -27,7 +27,23 @@
 [Icon]/icons/calndrl.bmp|
 [Param]|
 [App]/calendr.exe}
+
 {[Title]Doom II|
 [Icon]/icons/snake.bmp|
 [Param]|
-[App]/doom.exe>
+[App]/doom.exe}
+
+{[Title]app2 FC|
+[Icon]/icons/app2l.bmp|
+[Param]|
+[App]/app2.exe}
+
+{[Title]PlayVerse|
+[Icon]/icons/knplayl.bmp|
+[Param]|
+[App]/knplay.exe}
+
+{[Title]Knowivate Tantu|
+[Icon]/icons/tantul.bmp|
+[Param]|
+[App]/kntantu.exe>

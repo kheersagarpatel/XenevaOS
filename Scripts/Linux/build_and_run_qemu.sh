@@ -874,8 +874,16 @@ if [ "$BLEED" -eq 1 ]; then
 else
     qemu_memory="${XENEVA_QEMU_MEMORY:-1024M}"
 fi
+
+GPU_XRES=1024
+GPU_YRES=768
+if [ -n "$XENEVA_RESOLUTION" ]; then
+    GPU_XRES="${XENEVA_RESOLUTION%x*}"
+    GPU_YRES="${XENEVA_RESOLUTION#*x}"
+fi
+
 echo "[+] Image ready! Booting QEMU..."
-echo "[+] Guest memory: $qemu_memory"
+echo "[+] Guest memory: $qemu_memory (Resolution: ${GPU_XRES}x${GPU_YRES})"
 
 QEMU_ARGS=(
     -machine virt,gic-version=2,highmem=off
@@ -900,7 +908,7 @@ QEMU_ARGS=(
     # its SET_SCANOUT, same disable-legacy=on reasoning as virtio-blk above
     # so it lands at the class/subclass our driver (and audrv.cnf) expect
     # --axiss
-    -device virtio-gpu-pci,disable-legacy=on,id=gpu0
+    -device virtio-gpu-pci,disable-legacy=on,id=gpu0,xres="${GPU_XRES}",yres="${GPU_YRES}"
     -device usb-ehci
     -device usb-kbd
     # virtio-sound-pci (vendor 1AF4/device 1059) matches audrv.cnf's

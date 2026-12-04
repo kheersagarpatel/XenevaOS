@@ -499,6 +499,8 @@ extern "C" EFI_STATUS efi_main(EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE* SystemT
 			char* buf = (char*)resFile->kBuffer;
 			for (UINTN i = 0; i < MenuItemCount; i++) {
 				if ((buf[0] == '1' && buf[1] == '9' && MenuItem[i].Width == 1920) ||
+				    (buf[0] == '1' && buf[1] == '6' && MenuItem[i].Width == 1600) ||
+				    (buf[0] == '1' && buf[1] == '3' && MenuItem[i].Width == 1366) ||
 				    (buf[0] == '1' && buf[1] == '2' && MenuItem[i].Width == 1280) ||
 				    (buf[0] == '1' && buf[1] == '0' && MenuItem[i].Width == 1024) ||
 				    (buf[0] == '8' && MenuItem[i].Width == 800) ||

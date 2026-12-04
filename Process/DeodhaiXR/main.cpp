@@ -1238,6 +1238,41 @@ int main(int argc, char* argv[]) {
 
 	proc = _KeCreateProcess(0, "nmdapha");
 	_KeProcessLoadExec(proc, "/nmdapha.exe", NULL, NULL);
+
+	int astart_fd = _KeOpenFile("/astart.cnf", FILE_OPEN_READ_ONLY);
+	if (astart_fd == -1)
+		astart_fd = _KeOpenFile("/autostart.cnf", FILE_OPEN_READ_ONLY);
+	if (astart_fd != -1) {
+		char autostart_app[64];
+		memset(autostart_app, 0, sizeof(autostart_app));
+		_KeReadFile(astart_fd, autostart_app, sizeof(autostart_app) - 1);
+		_KeCloseFile(astart_fd);
+		int len = strlen(autostart_app);
+		while (len > 0 && (autostart_app[len - 1] == '\n' || autostart_app[len - 1] == '\r' || autostart_app[len - 1] == ' '))
+			autostart_app[--len] = '\0';
+		if (len > 0) {
+			char app_path[70];
+			app_path[0] = '/';
+			strcpy(app_path + 1, autostart_app);
+			int astart_proc = _KeCreateProcess(0, autostart_app);
+			_KeProcessLoadExec(astart_proc, app_path, NULL, NULL);
+		}
+	} else {
+		/* Default autostart fallback: prioritize Knowivate app1, then app2 */
+		int tfd = _KeOpenFile("/app1.exe", FILE_OPEN_READ_ONLY);
+		if (tfd != -1) {
+			_KeCloseFile(tfd);
+			int app1_proc = _KeCreateProcess(0, "app1");
+			_KeProcessLoadExec(app1_proc, "/app1.exe", NULL, NULL);
+		} else {
+			int ofd = _KeOpenFile("/app2.exe", FILE_OPEN_READ_ONLY);
+			if (ofd != -1) {
+				_KeCloseFile(ofd);
+				int app2_proc = _KeCreateProcess(0, "app2");
+				_KeProcessLoadExec(app2_proc, "/app2.exe", NULL, NULL);
+			}
+		}
+	}
 #endif
 
 	uint64_t frameTime = 0;
