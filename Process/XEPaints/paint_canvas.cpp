@@ -181,15 +181,19 @@ static void _CanvasMouse(ChWidget* wid, ChWindow* win, int x, int y, int button)
 
             if (c->currentTool == TOOL_EYEDROPPER) {
                 uint32_t sampled = PaintGetPixel(c->buffer, wid->w, wid->h, cx, cy);
+                PaintTool target = (c->previousTool != TOOL_EYEDROPPER && c->previousTool >= 0 && c->previousTool < TOOL_COUNT)
+                    ? c->previousTool : TOOL_BRUSH;
+                PaintCanvasSelectTool(c, target);
                 if (button == 1) {
                     c->primaryColor = sampled;
                 } else {
                     c->secondaryColor = sampled;
                 }
-                c->currentTool = (c->previousTool != TOOL_EYEDROPPER) ? c->previousTool : TOOL_BRUSH;
+                PaintCanvasSaveToolState(c);
                 c->isDrawing = false;
                 win->focusedWidget = NULL;
                 PaintUIRefreshTools(win);
+                PaintUIRefreshSizes(win);
                 PaintUIRefreshStatus(win);
                 return;
             }
@@ -441,9 +445,11 @@ void PaintCanvasSaveToolState(PaintCanvas* c) {
 void PaintCanvasSelectTool(PaintCanvas* c, PaintTool tool) {
     if (!c || tool < 0 || tool >= TOOL_COUNT) return;
     PaintCanvasSaveToolState(c);
-    if (tool != TOOL_EYEDROPPER) {
-        c->previousTool = tool;
+    if (tool == TOOL_EYEDROPPER) {
+        c->currentTool = tool;
+        return;
     }
+    c->previousTool = tool;
     c->currentTool = tool;
     c->strokeWidth = c->toolStates[tool].strokeWidth;
     c->primaryColor = c->toolStates[tool].primaryColor;
